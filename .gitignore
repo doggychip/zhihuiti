@@ -14,3 +14,7 @@ __pycache__/
 *.html
 *.png
 collision_map.json
+
+# Generated at image build time by the Dockerfiles; never commit it
+zhihuiti/zhihuiti/build_commit.txt
+zhihuiti/build_commit.txt

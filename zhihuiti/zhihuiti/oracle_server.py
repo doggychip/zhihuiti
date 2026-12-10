@@ -137,10 +137,30 @@ def _allowed_cors_origin(handler: BaseHTTPRequestHandler) -> str | None:
     return None
 
 
+def _build_stamp_commit() -> str:
+    """Commit stamped into the package at image build time (see Dockerfiles).
+
+    The stamp is written from the build args available when the image was
+    built, so it always matches the source inside the image — unlike the
+    runtime env vars below, which can be pinned by hand in a dashboard and
+    silently go stale across redeploys (canonical reported the previous
+    merge's SHA for a full day on 2026-12-10 while running the new code).
+    Returns "" when no stamp exists (source checkout, local run).
+    """
+    try:
+        value = (
+            Path(__file__).with_name("build_commit.txt").read_text(encoding="utf-8")
+        ).strip()
+    except OSError:
+        return ""
+    return "" if value == "unknown" else value
+
+
 def _runtime_commit() -> str:
-    """Prefer the deployment platform's immutable source revision."""
+    """Build stamp first, then the platform's revision, then the manual one."""
     return (
-        os.environ.get("ZEABUR_GIT_COMMIT_SHA", "").strip()
+        _build_stamp_commit()
+        or os.environ.get("ZEABUR_GIT_COMMIT_SHA", "").strip()
         or os.environ.get("ZHIHUITI_COMMIT_SHA", "").strip()
         or "unknown"
     )

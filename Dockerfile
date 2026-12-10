@@ -4,6 +4,11 @@ WORKDIR /app
 
 COPY zhihuiti/setup.py zhihuiti/pyproject.toml ./
 COPY zhihuiti/zhihuiti/ zhihuiti/
+# Stamp the source revision into the package so /health reports the commit
+# the image was actually built from, even if runtime env vars go stale.
+ARG ZEABUR_GIT_COMMIT_SHA=""
+ARG ZHIHUITI_BUILD_COMMIT=""
+RUN c="${ZHIHUITI_BUILD_COMMIT}"; [ -n "$c" ] || c="${ZEABUR_GIT_COMMIT_SHA}"; [ -n "$c" ] || c="unknown"; printf '%s' "$c" > zhihuiti/build_commit.txt
 RUN pip install --no-cache-dir -e .
 
 COPY zhihuiti/client/src/data/ client/src/data/

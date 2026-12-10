@@ -17,3 +17,7 @@ collision_map.json
 !zhihuiti/monitor_usd.html
 !zhihuiti/monitor_gold.html
 !zhihuiti/monitor_inflation.html
+
+# Generated at image build time by the Dockerfiles; never commit it
+zhihuiti/build_commit.txt
+build_commit.txt
