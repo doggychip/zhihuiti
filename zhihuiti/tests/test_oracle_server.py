@@ -115,6 +115,44 @@ class TestHealthEndpoint:
         assert status == 200
         assert body["commit"] == "current-deployment"
 
+    def test_healthz_build_stamp_beats_stale_env(self, server, monkeypatch):
+        from zhihuiti import oracle_server
+
+        monkeypatch.setattr(oracle_server, "_build_stamp_commit", lambda: "build-stamp-sha")
+        monkeypatch.setenv("ZEABUR_GIT_COMMIT_SHA", "stale-env-value")
+        monkeypatch.setenv("ZHIHUITI_COMMIT_SHA", "stale-manual-value")
+
+        status, body = _get(server, "/healthz")
+
+        assert status == 200
+        assert body["commit"] == "build-stamp-sha"
+
+    def test_build_stamp_commit_missing_file(self, tmp_path, monkeypatch):
+        from zhihuiti import oracle_server
+
+        monkeypatch.setattr(
+            oracle_server, "__file__", str(tmp_path / "oracle_server.py")
+        )
+        assert oracle_server._build_stamp_commit() == ""
+
+    def test_build_stamp_commit_unknown_stamp(self, tmp_path, monkeypatch):
+        from zhihuiti import oracle_server
+
+        (tmp_path / "build_commit.txt").write_text("unknown\n", encoding="utf-8")
+        monkeypatch.setattr(
+            oracle_server, "__file__", str(tmp_path / "oracle_server.py")
+        )
+        assert oracle_server._build_stamp_commit() == ""
+
+    def test_build_stamp_commit_reads_stamp(self, tmp_path, monkeypatch):
+        from zhihuiti import oracle_server
+
+        (tmp_path / "build_commit.txt").write_text("  abcdef1234567890 \n", encoding="utf-8")
+        monkeypatch.setattr(
+            oracle_server, "__file__", str(tmp_path / "oracle_server.py")
+        )
+        assert oracle_server._build_stamp_commit() == "abcdef1234567890"
+
     def test_readyz_checks_configuration_without_model_call(self, server, monkeypatch):
         monkeypatch.setenv("DEEPSEEK_API_KEY", "configured-for-test")
         status, body = _get(server, "/readyz")

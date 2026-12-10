@@ -26,7 +26,7 @@ silicon-realms = "silicon_realms.cli:main"
 include = ["zhihuiti*", "silicon_realms*"]
 
 [tool.setuptools.package-data]
-zhihuiti = ["catalog_data/*.json"]
+zhihuiti = ["catalog_data/*.json", "build_commit.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
